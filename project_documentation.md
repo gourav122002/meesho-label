@@ -31,6 +31,7 @@ This is a **Next.js 16 web application** built for Indian online sellers. It hel
 | **Flipkart Profit Calculator** | Commission, collection fee, fixed fee & tier calculations |
 | **Myntra Profit Calculator** | Fashion & lifestyle seller margin calculations |
 | **Meesho Payment Sheet Analyzer** | Upload Excel payment report → see true P&L, return rates, bad catalogs |
+| **Meesho Return Sheet Analyzer** | Advanced return intelligence: Catalog leakage, size heatmaps, ₹ reverse penalty loss, courier reverse latency & explorer |
 | **Bulk Profit Calculator** | Upload CSV/XLSX with 100s of SKUs and export results |
 | **Label Auto Cropper** | Auto-crop Meesho shipping labels above the Tax Invoice line |
 | **Amazon vs Meesho Comparison** | Side-by-side comparison page |

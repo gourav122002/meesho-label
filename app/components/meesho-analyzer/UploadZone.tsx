@@ -79,6 +79,27 @@ export default function UploadZone({ onFile, loading, error }: UploadZoneProps) 
           Upload your <strong>Payment Sheet (.xlsx)</strong> to calculate true net profit and penalties.
           Optionally add your <strong>Return Sheet (.csv)</strong> to unlock real buyer return reasons and courier performance.
         </p>
+        <div style={{ marginTop: '0.85rem' }}>
+          <a
+            href="/meesho-return-analyzer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              padding: '0.45rem 1rem',
+              borderRadius: '999px',
+              background: 'linear-gradient(135deg, #e11d48, #be123c)',
+              color: '#ffffff',
+              textDecoration: 'none',
+              boxShadow: '0 3px 12px rgba(225, 29, 72, 0.3)',
+              transition: 'transform 0.15s ease',
+            }}
+          >
+            <span>🎯</span> Only have Return Sheet? Open Dedicated Return Sheet Analyzer (7 Tabs) →
+          </a>
+        </div>
       </div>
 
       <div className="analyzer-upload-grid">

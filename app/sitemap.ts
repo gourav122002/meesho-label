@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   const calculatorPages = [
     "/meesho-payment-analyzer",
+    "/meesho-return-analyzer",
     "/meesho-profit-calculator",
     "/amazon-profit-calculator",
     "/flipkart-profit-calculator",
@@ -53,7 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: new URL(path, siteUrl).toString(),
       lastModified: now,
       changeFrequency: "monthly" as const,
-      priority: path === "/meesho-payment-analyzer" ? 0.95 : 0.9,
+      priority: path === "/meesho-payment-analyzer" || path === "/meesho-return-analyzer" ? 0.95 : 0.9,
     })),
     ...blogPosts,
     ...staticPages.map((path) => ({

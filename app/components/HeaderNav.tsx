@@ -63,6 +63,18 @@ const CALCULATORS = [
     badge: "New",
   },
   {
+    href: "/meesho-return-analyzer",
+    name: "Return Sheet Analyzer",
+    desc: "Upload Return CSV → 7-Tab Business Intelligence",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect width="20" height="20" rx="5" fill="#e11d48" />
+        <text x="3" y="14" fill="white" fontSize="7.5" fontWeight="800">RET</text>
+      </svg>
+    ),
+    badge: "AI Pro",
+  },
+  {
     href: "/bulk-profit-calculator",
     name: "Bulk Profit Calculator",
     desc: "Upload CSV/XLSX for 100s of SKUs",
@@ -293,7 +305,7 @@ export default function HeaderNav() {
 
           <Link href="/meesho-payment-analyzer" className="nav-highlight-link">
             <span className="highlight-pill">New</span>
-            <span>Payment Analyzer</span>
+            <span>Meesho Payment Analyzer</span>
           </Link>
 
           <Link href="/blog" className="nav-text-link">

@@ -127,6 +127,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <a href="/flipkart-profit-calculator" className="footer-link">Flipkart Profit Calculator</a>
                 <a href="/myntra-profit-calculator" className="footer-link">Myntra Profit Calculator</a>
                 <a href="/meesho-payment-analyzer" className="footer-link">Payment Sheet Analyzer</a>
+                <a href="/meesho-return-analyzer" className="footer-link">Return Sheet Analyzer</a>
                 <a href="/bulk-profit-calculator" className="footer-link">Bulk Calculator</a>
                 <a href="/amazon-vs-meesho" className="footer-link">Amazon vs Meesho</a>
               </nav>

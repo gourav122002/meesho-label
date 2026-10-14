@@ -320,6 +320,120 @@ export default function Home() {
         </section>
 
         {/* ═══════════════════════════
+            ANALYTICS & PROFIT TOOLS
+        ═══════════════════════════ */}
+        <section className="container" style={{ margin: "3rem auto" }}>
+          <div className="home-section-eyebrow">Smart Seller Tools</div>
+          <h2 className="home-section-title">Analyze Meesho Payments & Returns</h2>
+          <p className="home-section-sub">
+            Free, in-browser intelligence tools to recover lost profits, eliminate return losses, and stop RTO bleeding.
+          </p>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gap: "1.25rem",
+            marginTop: "1.75rem",
+          }}>
+            {/* Return Sheet Analyzer Card */}
+            <Link
+              href="/meesho-return-analyzer"
+              style={{
+                display: "block",
+                padding: "1.75rem",
+                borderRadius: "16px",
+                background: "linear-gradient(135deg, rgba(225,29,72,0.04) 0%, rgba(244,63,94,0.08) 100%)",
+                border: "2px solid #fda4af",
+                textDecoration: "none",
+                color: "inherit",
+                position: "relative",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem" }}>
+                <span style={{ fontSize: "2.5rem" }}>🔄</span>
+                <span style={{
+                  background: "#e11d48",
+                  color: "#fff",
+                  fontSize: "0.72rem",
+                  fontWeight: 800,
+                  padding: "0.25rem 0.65rem",
+                  borderRadius: "999px",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                }}>
+                  New · 7 Tabs
+                </span>
+              </div>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "0.5rem", color: "var(--text-primary)" }}>
+                Meesho Return Sheet Analyzer
+              </h3>
+              <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.5, marginBottom: "1.25rem" }}>
+                Upload your <strong>Return CSV Sheet</strong>. Pinpoint top return reasons, problem SKUs, size fit failures, courier RTO performance, and get an automated ₹ savings action plan.
+              </p>
+              <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                color: "#e11d48",
+                fontWeight: 700,
+                fontSize: "0.88rem",
+              }}>
+                Upload Return CSV →
+              </div>
+            </Link>
+
+            {/* Payment Sheet Analyzer Card */}
+            <Link
+              href="/meesho-payment-analyzer"
+              style={{
+                display: "block",
+                padding: "1.75rem",
+                borderRadius: "16px",
+                background: "linear-gradient(135deg, rgba(124,58,237,0.04) 0%, rgba(147,51,234,0.08) 100%)",
+                border: "2px solid #d8b4fe",
+                textDecoration: "none",
+                color: "inherit",
+                position: "relative",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem" }}>
+                <span style={{ fontSize: "2.5rem" }}>📊</span>
+                <span style={{
+                  background: "#7c3aed",
+                  color: "#fff",
+                  fontSize: "0.72rem",
+                  fontWeight: 800,
+                  padding: "0.25rem 0.65rem",
+                  borderRadius: "999px",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                }}>
+                  P&L Sheet
+                </span>
+              </div>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "0.5rem", color: "var(--text-primary)" }}>
+                Meesho Payment Sheet Analyzer
+              </h3>
+              <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.5, marginBottom: "1.25rem" }}>
+                Upload your <strong>Payment Excel (.xlsx)</strong> to calculate true net margin, hidden deductions, SKU unit economics, and auto-detect bad loss-making catalogs.
+              </p>
+              <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                color: "#7c3aed",
+                fontWeight: 700,
+                fontSize: "0.88rem",
+              }}>
+                Analyze Payment Sheet →
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════
             FAQ
         ═══════════════════════════ */}
         <section className="container home-faq-section">
