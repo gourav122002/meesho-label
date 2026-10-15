@@ -92,6 +92,15 @@ function pd(val: string): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
+function formatYMD(d: Date | null): string {
+  if (!d) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+
 function parseReturnCSV(text: string): { rows: ReturnRow[]; meta: SellerMeta } {
   const lines = text.split('\n').map(l => l.replace(/\r$/, ''));
   const meta: SellerMeta = {};
@@ -505,6 +514,9 @@ interface FilterState {
   courier: string;
   variation: string;
   priceType: string;
+  dateType: 'returnCreated' | 'delivered' | 'dispatch';
+  dateFrom: string;
+  dateTo: string;
 }
 
 function FilterToolbar({
@@ -524,13 +536,54 @@ function FilterToolbar({
   const couriers = useMemo(() => ['All', ...new Set(rows.map(r => r.courierPartner).filter(Boolean))].sort(), [rows]);
   const variations = useMemo(() => ['All', ...new Set(rows.map(r => r.variation).filter(Boolean))].sort(), [rows]);
 
+  // Compute min & max date bounds for the selected dateType from all available rows
+  const dateRangeBounds = useMemo(() => {
+    let minT = Infinity;
+    let maxT = -Infinity;
+    rows.forEach(r => {
+      const d = filters.dateType === 'delivered'
+        ? (r.deliveredDate || r.returnCreatedDate)
+        : filters.dateType === 'dispatch'
+        ? r.dispatchDate
+        : (r.returnCreatedDate || r.deliveredDate);
+      if (d) {
+        const t = d.getTime();
+        if (t < minT) minT = t;
+        if (t > maxT) maxT = t;
+      }
+    });
+    if (minT === Infinity || maxT === -Infinity) return { min: '', max: '' };
+    return {
+      min: formatYMD(new Date(minT)),
+      max: formatYMD(new Date(maxT)),
+    };
+  }, [rows, filters.dateType]);
+
+  const applyDatePreset = (days: number | 'all') => {
+    if (days === 'all') {
+      setFilters(f => ({ ...f, dateFrom: '', dateTo: '' }));
+      return;
+    }
+    if (!dateRangeBounds.max) return;
+    const maxDate = new Date(dateRangeBounds.max);
+    const fromDate = new Date(maxDate);
+    fromDate.setDate(fromDate.getDate() - (days - 1));
+    setFilters(f => ({
+      ...f,
+      dateFrom: formatYMD(fromDate),
+      dateTo: dateRangeBounds.max,
+    }));
+  };
+
   const hasActiveFilters =
     filters.search !== '' ||
     filters.returnType !== 'All' ||
     filters.category !== 'All' ||
     filters.courier !== 'All' ||
     filters.variation !== 'All' ||
-    filters.priceType !== 'All';
+    filters.priceType !== 'All' ||
+    filters.dateFrom !== '' ||
+    filters.dateTo !== '';
 
   const resetFilters = () => {
     setFilters({
@@ -540,6 +593,9 @@ function FilterToolbar({
       courier: 'All',
       variation: 'All',
       priceType: 'All',
+      dateType: 'returnCreated',
+      dateFrom: '',
+      dateTo: '',
     });
   };
 
@@ -551,11 +607,12 @@ function FilterToolbar({
       padding: '0.85rem 1rem',
       display: 'flex',
       flexDirection: 'column',
-      gap: '0.65rem',
+      gap: '0.75rem',
       width: '100%',
     }}>
+      {/* Top Bar: Title & Reset */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-primary)' }}>⚡ Active Filters</span>
           <span style={{
             fontSize: '0.72rem',
@@ -567,6 +624,18 @@ function FilterToolbar({
           }}>
             Showing {filteredCount} of {totalCount} returns
           </span>
+          {(filters.dateFrom || filters.dateTo) && (
+            <span style={{
+              fontSize: '0.7rem',
+              fontWeight: 800,
+              padding: '0.15rem 0.5rem',
+              borderRadius: 6,
+              background: 'rgba(99,102,241,0.12)',
+              color: 'var(--accent-purple)',
+            }}>
+              📅 {filters.dateFrom || 'Start'} → {filters.dateTo || 'End'}
+            </span>
+          )}
         </div>
         {hasActiveFilters && (
           <button
@@ -587,6 +656,146 @@ function FilterToolbar({
         )}
       </div>
 
+      {/* Date Filtration Panel */}
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.5rem',
+        padding: '0.65rem 0.85rem',
+        borderRadius: 10,
+        background: 'var(--bg-secondary)',
+        border: '1px solid var(--border)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              📅 Date Field:
+            </span>
+            <select
+              value={filters.dateType}
+              onChange={e => setFilters(f => ({ ...f, dateType: e.target.value as FilterState['dateType'] }))}
+              style={{
+                padding: '0.3rem 0.55rem',
+                borderRadius: 6,
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                border: '1px solid var(--border)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="returnCreated">Return Created Date</option>
+              <option value="delivered">Return Delivered Date</option>
+              <option value="dispatch">Order Dispatch Date</option>
+            </select>
+            {dateRangeBounds.min && dateRangeBounds.max && (
+              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                (Sheet: {dateRangeBounds.min} to {dateRangeBounds.max})
+              </span>
+            )}
+          </div>
+
+          {/* Quick Presets */}
+          <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)' }}>Quick Presets:</span>
+            {[
+              { label: 'All Dates', value: 'all' as const },
+              { label: 'Last 7 Days', value: 7 },
+              { label: 'Last 14 Days', value: 14 },
+              { label: 'Last 30 Days', value: 30 },
+            ].map(p => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => applyDatePreset(p.value)}
+                style={{
+                  padding: '0.2rem 0.55rem',
+                  borderRadius: 6,
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-card)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+            {(filters.dateFrom || filters.dateTo) && (
+              <button
+                type="button"
+                onClick={() => setFilters(f => ({ ...f, dateFrom: '', dateTo: '' }))}
+                style={{
+                  padding: '0.2rem 0.55rem',
+                  borderRadius: 6,
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: '1px solid rgba(239,68,68,0.3)',
+                  background: 'rgba(239,68,68,0.08)',
+                  color: '#ef4444',
+                }}
+              >
+                ✕ Clear Dates
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Date From & Date To Inputs */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flex: '1 1 200px' }}>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+              Date From:
+            </label>
+            <input
+              type="date"
+              value={filters.dateFrom}
+              min={dateRangeBounds.min}
+              max={filters.dateTo || dateRangeBounds.max}
+              onChange={e => setFilters(f => ({ ...f, dateFrom: e.target.value }))}
+              style={{
+                flex: 1,
+                padding: '0.35rem 0.6rem',
+                borderRadius: 6,
+                fontSize: '0.75rem',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flex: '1 1 200px' }}>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+              Date To:
+            </label>
+            <input
+              type="date"
+              value={filters.dateTo}
+              min={filters.dateFrom || dateRangeBounds.min}
+              max={dateRangeBounds.max}
+              onChange={e => setFilters(f => ({ ...f, dateTo: e.target.value }))}
+              style={{
+                flex: 1,
+                padding: '0.35rem 0.6rem',
+                borderRadius: 6,
+                fontSize: '0.75rem',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                outline: 'none',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Attribute Filters Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.5rem' }}>
         {/* Search */}
         <input
@@ -689,7 +898,7 @@ function FilterToolbar({
 }
 
 // ─── TAB 1: Overview Tab ──────────────────────────────────────────────────────
-function OverviewTab({ rows, meta }: { rows: ReturnRow[]; meta?: SellerMeta }) {
+function OverviewTab({ rows }: { rows: ReturnRow[] }) {
   const total = rows.length;
   const customerReturns = rows.filter(r => r.typeOfReturn === 'Customer Return').length;
   const rto = rows.filter(r => r.typeOfReturn === 'Courier Return (RTO)').length;
@@ -729,34 +938,6 @@ function OverviewTab({ rows, meta }: { rows: ReturnRow[]; meta?: SellerMeta }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      {/* Seller Header Info if available */}
-      {meta?.supplierName && (
-        <div style={{
-          padding: '0.85rem 1.25rem',
-          borderRadius: 12,
-          background: 'linear-gradient(135deg, rgba(99,102,241,0.08), rgba(236,72,153,0.05))',
-          border: '1px solid rgba(99,102,241,0.25)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-        }}>
-          <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-              Supplier Account
-            </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 900, color: 'var(--text-primary)' }}>
-              👤 {meta.supplierName} {meta.supplierId && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>(ID: {meta.supplierId})</span>}
-            </div>
-          </div>
-          {meta.supplierEmail && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              📧 {meta.supplierEmail}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Main KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem' }}>
@@ -2104,6 +2285,9 @@ export default function ReturnAnalyzerClient() {
     courier: 'All',
     variation: 'All',
     priceType: 'All',
+    dateType: 'returnCreated',
+    dateFrom: '',
+    dateTo: '',
   });
 
   const handleFile = useCallback(async (file: File) => {
@@ -2165,6 +2349,25 @@ export default function ReturnAnalyzerClient() {
       if (filters.category !== 'All' && r.category !== filters.category) return false;
       if (filters.courier !== 'All' && r.courierPartner !== filters.courier) return false;
       if (filters.variation !== 'All' && r.variation !== filters.variation) return false;
+
+      // Date filtration: Date From - Date To
+      if (filters.dateFrom || filters.dateTo) {
+        const rowDate =
+          filters.dateType === 'delivered'
+            ? (r.deliveredDate || r.returnCreatedDate)
+            : filters.dateType === 'dispatch'
+            ? r.dispatchDate
+            : (r.returnCreatedDate || r.deliveredDate);
+
+        if (rowDate) {
+          const ymd = formatYMD(rowDate);
+          if (filters.dateFrom && ymd < filters.dateFrom) return false;
+          if (filters.dateTo && ymd > filters.dateTo) return false;
+        } else {
+          return false;
+        }
+      }
+
       return true;
     });
   }, [allRows, filters]);
@@ -2324,7 +2527,7 @@ export default function ReturnAnalyzerClient() {
 
         {/* Tab Content */}
         <div style={{ width: '100%', minWidth: 0 }}>
-          {activeTab === 'overview'  && <OverviewTab rows={filteredRows} meta={sellerMeta || undefined} />}
+          {activeTab === 'overview'  && <OverviewTab rows={filteredRows} />}
           {activeTab === 'catalogs'  && <CatalogTab rows={filteredRows} />}
           {activeTab === 'financial' && <FinancialTab rows={filteredRows} />}
           {activeTab === 'reasons'   && <ReasonsTab rows={filteredRows} />}
