@@ -44,6 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1.0,
     },
+    {
+      url: new URL("/catalog-saathi", siteUrl).toString(),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
     ...toolPages.map((path) => ({
       url: new URL(path, siteUrl).toString(),
       lastModified: now,

@@ -303,9 +303,9 @@ export default function HeaderNav() {
             )}
           </div>
 
-          <Link href="/meesho-payment-analyzer" className="nav-highlight-link">
+          <Link href="/catalog-saathi" className="nav-highlight-link">
             <span className="highlight-pill">New</span>
-            <span>Meesho Payment Analyzer</span>
+            <span>Catalog Saathi</span>
           </Link>
 
           <Link href="/blog" className="nav-text-link">
