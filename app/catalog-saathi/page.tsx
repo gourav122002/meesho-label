@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../catalog-saathi.css";
+import PayPremium from "./PayPremium";
 
 export const metadata: Metadata = {
   title: "Catalog Saathi – Meesho Auto Listing & Bulk Catalog Upload Tool (Chrome Extension)",
@@ -146,6 +147,28 @@ export default function CatalogSaathiPage() {
           </div>
         </div></section>
 
+        {/* REMOTE CONTROL */}
+        <section id="remote"><div className="wrap">
+          <div style={{
+            background: "linear-gradient(135deg, rgba(230,17,127,.07), rgba(230,17,127,.02))",
+            border: "1px solid var(--line2)", borderRadius: 20, padding: "clamp(24px,4vw,40px)",
+          }}>
+            <div className="sec-head" style={{ textAlign: "left", maxWidth: 660, margin: 0 }}>
+              <span className="eyebrow">New · Premium</span>
+              <h2 style={{ marginBottom: 10 }}>📱 Run it from your phone</h2>
+              <p className="lead" style={{ margin: 0 }}>Away from your desk? Pick a template and start listing on your laptop — straight from your phone. The extension keeps running on your computer; your phone is just the remote.</p>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "center", marginTop: 22 }}>
+              <ol style={{ margin: 0, paddingLeft: 20, color: "var(--sub)", fontSize: 14.5, lineHeight: 1.95, flex: "1 1 340px" }}>
+                <li>Turn on <strong>&ldquo;📱 Remote control&rdquo;</strong> in the extension on your laptop.</li>
+                <li>Open this remote page on your phone and enter your key.</li>
+                <li>Choose a template, set how many, tap <strong>Run</strong> — your laptop does the rest.</li>
+              </ol>
+              <a href="/catalog-saathi/remote" className="btn btn-cs" style={{ flex: "none" }}><Arrow /> Open Remote Control</a>
+            </div>
+          </div>
+        </div></section>
+
         {/* INSTALL */}
         <section id="install" className="alt"><div className="wrap">
           <div className="sec-head center">
@@ -197,7 +220,25 @@ export default function CatalogSaathiPage() {
               </ul>
               <a href="/catalog-saathi.zip" download className="btn btn-cs">Start free trial</a>
               <div className="ptrust"><span><Check /> No credit card required</span><span><Check /> Secure checkout</span></div>
+              <a href="#pay" style={{ display: "block", textAlign: "center", marginTop: 12, color: "var(--cs-d)", fontWeight: 700, fontSize: 13.5 }}>Already on trial? Upgrade to Premium →</a>
             </div>
+          </div>
+        </div></section>
+
+        {/* HOW TO PAY / UPGRADE */}
+        <section id="pay" className="alt"><div className="wrap">
+          <div className="sec-head center">
+            <span className="eyebrow">Upgrade to Premium</span>
+            <h2>How to pay</h2>
+            <p className="lead">Pay ₹29 securely by UPI, card or net-banking. Your key upgrades to Premium automatically — no screenshots, no waiting.</p>
+          </div>
+          <div className="paygrid">
+            <div>
+              <div className="paystep"><span className="n">1</span><div><h3>Confirm your key</h3><p>Open this from the extension&rsquo;s <strong>&ldquo;Get Premium&rdquo;</strong> button and your Catalog Saathi key fills in automatically.</p></div></div>
+              <div className="paystep"><span className="n">2</span><div><h3>Pay ₹29 securely</h3><p>UPI, card or net-banking via Razorpay. Your card and bank details stay with Razorpay — never with us.</p></div></div>
+              <div className="paystep"><span className="n">3</span><div><h3>Premium activates automatically</h3><p>Your key upgrades within about a minute — just reopen Catalog Saathi. No manual step.</p></div></div>
+            </div>
+            <PayPremium />
           </div>
         </div></section>
 
