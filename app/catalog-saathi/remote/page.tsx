@@ -168,7 +168,19 @@ export default function RemotePage() {
               <span style={{ fontSize: 13, color: C.sub }}>How many catalogs</span>
               <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 0, border: `1px solid ${C.line}`, borderRadius: 10, overflow: "hidden" }}>
                 <button onClick={() => setCount((c) => Math.max(1, c - 1))} style={stepBtn}>−</button>
-                <span style={{ minWidth: 40, textAlign: "center", fontWeight: 700, fontSize: 16 }}>{count}</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={count}
+                  min={1}
+                  max={50}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value, 10);
+                    setCount(Number.isNaN(n) ? 1 : Math.max(1, Math.min(50, n)));
+                  }}
+                  onBlur={(e) => { if (!e.target.value) setCount(1); }}
+                  style={{ width: 52, textAlign: "center", fontWeight: 700, fontSize: 16, border: "none", background: "transparent", color: C.ink, outline: "none", MozAppearance: "textfield" }}
+                />
                 <button onClick={() => setCount((c) => Math.min(50, c + 1))} style={stepBtn}>+</button>
               </div>
             </div>
