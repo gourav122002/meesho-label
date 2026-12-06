@@ -218,7 +218,7 @@ export default function CatalogSaathiPage() {
                 <li className="on"><Check /> AI title, description &amp; attributes</li>
                 <li className="on"><Check /> Priority WhatsApp support</li>
               </ul>
-              <a href="/catalog-saathi.zip" download className="btn btn-cs">Start free trial</a>
+              <a href="#pay" className="btn btn-cs">Buy Premium</a>
               <div className="ptrust"><span><Check /> No credit card required</span><span><Check /> Secure checkout</span></div>
               <a href="#pay" style={{ display: "block", textAlign: "center", marginTop: 12, color: "var(--cs-d)", fontWeight: 700, fontSize: 13.5 }}>Already on trial? Upgrade to Premium →</a>
             </div>
