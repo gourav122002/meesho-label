@@ -53,6 +53,25 @@ const PLATFORMS = [
     ),
   },
   {
+    href: "/shiprocket-label-cropper",
+    name: "Shiprocket",
+    tagline: "Label Cropper",
+    description: "Crop Shiprocket labels and remove the blank bottom half for tight A4 printing.",
+    borderActive: "#6C2BD9",
+    shadowActive: "rgba(108,43,217,0.22)",
+    bgGrad: "linear-gradient(135deg,#f5f0ff 0%,#ede4ff 100%)",
+    available: true,
+    badge: "New",
+    icon: (
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <rect width="48" height="48" rx="14" fill="#6C2BD9" />
+        <path d="M24 11c4.5 2.2 7 6.5 7 12l-2.7 6.5h-8.6L17 23c0-5.5 2.5-9.8 7-12Z" fill="white" />
+        <circle cx="24" cy="21.5" r="2.6" fill="#6C2BD9" />
+        <path d="M19 30.5l-2.2 5.5 4.3-2.2M29 30.5l2.2 5.5-4.3-2.2" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
     href: "#",
     name: "Amazon",
     tagline: "Label Cropper",

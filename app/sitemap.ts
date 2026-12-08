@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/flipkart-label-cropper",
     "/amazon-label-cropper",
     "/myntra-label-cropper",
+    "/shiprocket-label-cropper",
     "/meesho-label-with-invoice",
     "/a4-meesho-labels",
   ];

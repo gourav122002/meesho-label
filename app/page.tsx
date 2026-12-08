@@ -66,6 +66,7 @@ const PLATFORMS = [
   { name: "Meesho", href: "/meesho-label-cropper", color: "#F43397", glyph: "bag", available: true },
   { name: "Flipkart", href: "/flipkart-label-cropper", color: "#2874F0", glyph: "box", available: true },
   { name: "Myntra", href: "/myntra-label-cropper", color: "#FF3F6C", glyph: "dress", available: true },
+  { name: "Shiprocket", href: "/shiprocket-label-cropper", color: "#6C2BD9", glyph: "box", available: true },
   { name: "Amazon", href: "#", color: "#FF9900", glyph: "box", available: false },
 ];
 

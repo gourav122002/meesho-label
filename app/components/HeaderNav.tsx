@@ -161,6 +161,20 @@ const TOOLS = [
     ),
   },
   {
+    href: "/shiprocket-label-cropper",
+    name: "Shiprocket Label Cropper",
+    desc: "Crop Shiprocket labels, remove blank half",
+    badge: "New",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect width="20" height="20" rx="5" fill="#6C2BD9" />
+        <path d="M10 4c1.9.9 3 2.8 3 5l-1.1 2.7H8.1L7 9c0-2.2 1.1-4.1 3-5Z" fill="white" />
+        <circle cx="10" cy="8.8" r="1.1" fill="#6C2BD9" />
+        <path d="M7.9 12.4l-1 2.4 1.9-1M12.1 12.4l1 2.4-1.9-1" stroke="white" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
     href: "/a4-meesho-labels",
     name: "A4 Multi-Label Arranger",
     desc: "4, 6 or 8 labels per A4 page",

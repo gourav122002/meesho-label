@@ -113,6 +113,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <a href="/meesho-label-cropper" className="footer-link">Meesho Label Cropper</a>
                 <a href="/meesho-label-with-invoice" className="footer-link">Meesho + Invoice Cropper</a>
                 <a href="/flipkart-label-cropper" className="footer-link">Flipkart Label Cropper</a>
+                <a href="/shiprocket-label-cropper" className="footer-link">Shiprocket Label Cropper</a>
                 <a href="/amazon-label-cropper" className="footer-link">Amazon Label Cropper</a>
                 <a href="/a4-meesho-labels" className="footer-link">A4 Multi-Label Arranger</a>
               </nav>
