@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SeoJsonLd from "../components/SeoJsonLd";
 import PaymentAnalyzerClient from "./PaymentAnalyzerClient";
+import LicenseGate from "../components/LicenseGate";
 
 export const metadata: Metadata = {
   title: "Meesho Payment Sheet Analyzer — P&L, Returns & Insights",
@@ -99,7 +100,9 @@ export default function MeeshoPaymentAnalyzerPage() {
       {/* Main Tool Application */}
       <section style={{ padding: '2rem 0 4rem' }}>
         <div className="container-main">
-          <PaymentAnalyzerClient />
+          <LicenseGate module="meesho-payment-analyzer" title="Meesho Payment Sheet Analyzer">
+            <PaymentAnalyzerClient />
+          </LicenseGate>
         </div>
       </section>
     </>

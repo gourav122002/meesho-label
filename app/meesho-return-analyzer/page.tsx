@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SeoJsonLd from '../components/SeoJsonLd';
 import ReturnAnalyzerClient from './ReturnAnalyzerClient';
+import LicenseGate from '../components/LicenseGate';
 
 export const metadata: Metadata = {
   title: 'Meesho Return Sheet Analyzer – Advanced Return Intelligence Tool 2026',
@@ -102,7 +103,9 @@ export default function ReturnAnalyzerPage() {
       {/* Main Tool Application */}
       <section style={{ padding: '2rem 0 4rem' }}>
         <div className="container-main" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 1rem' }}>
-          <ReturnAnalyzerClient />
+          <LicenseGate module="meesho-return-analyzer" title="Meesho Return Analyzer">
+            <ReturnAnalyzerClient />
+          </LicenseGate>
         </div>
       </section>
 
