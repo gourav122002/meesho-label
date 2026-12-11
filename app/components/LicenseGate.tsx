@@ -3,14 +3,16 @@
 /**
  * LicenseGate — wrap any premium tool with this to require a Catalog Saathi license key.
  *
- *   <LicenseGate module="meesho-return-analyzer" title="Meesho Return Analyzer">
- *     <ReturnAnalyzerClient />
+ *   <LicenseGate module="meesho-return-analyzer">
+ *     <ReturnAnalyzer />
  *   </LicenseGate>
  *
- * Whether a module is locked is controlled from the license admin panel
- * ("Premium modules"). If the slug is NOT in the admin's gated list, the tool
+ * Whether a module is actually locked is controlled from the admin panel
+ * ("Premium modules"). If the slug is not in the admin's gated list, the tool
  * shows freely — so you can wrap every premium tool once and flip them on/off
- * from admin forever, with no code change.
+ * from admin forever, no code change needed.
+ *
+ * Place this file at: app/components/LicenseGate.tsx
  */
 
 import { useEffect, useState } from "react";

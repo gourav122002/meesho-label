@@ -317,6 +317,11 @@ export default function HeaderNav() {
             )}
           </div>
 
+          <Link href="/meesho-payment-analyzer" className="nav-highlight-link">
+            <span className="highlight-pill">Pro</span>
+            <span>Payment Sheet Analyzer</span>
+          </Link>
+
           <Link href="/catalog-saathi" className="nav-highlight-link">
             <span className="highlight-pill">New</span>
             <span>Catalog Saathi</span>
