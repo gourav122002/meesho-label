@@ -4,6 +4,13 @@ export type LabelRegion = {
   pageHeight: number;
   cropHeight: number;
   orderNo?: string;
+  // Order-scan fields (for fake/duplicate detection)
+  pincode?: string;
+  cod?: boolean;
+  sku?: string;
+  buyerKey?: string;   // normalized name+address, for duplicate matching
+  buyerText?: string;  // readable snippet for display
+  courier?: string;    // detected logistics partner (Valmo, Delhivery, Shadowfax, Xpressbees...)
 };
 
 type PDFJSModule = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -28,6 +35,44 @@ function extractOrderNo(items: Array<{ str: string }>) {
   const text = items.map((item) => item.str).join(" ");
   const match = text.match(/(?:purchase\s+order\s+no\.?|order\s+no\.?)\s*[:#]?\s*([A-Z0-9_\-]+)/i);
   return match?.[1];
+}
+
+/** Pull buyer + order details from a label's text, for fake/duplicate detection. */
+function extractOrderDetails(items: Array<{ str: string }>) {
+  const full = items.map((i) => i.str).join(" ").replace(/\s+/g, " ").trim();
+  const lower = full.toLowerCase();
+  const pinMatch = full.match(/\b\d{6}\b/);
+  const pincode = pinMatch ? pinMatch[0] : undefined;
+  // The customer shipping block ends at the customer pincode; use that as the fingerprint.
+  let buyerBlock = full;
+  if (pinMatch && typeof pinMatch.index === "number") buyerBlock = full.slice(0, pinMatch.index + 6);
+  const buyerKey = buyerBlock.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const buyerText = buyerBlock.trim().slice(0, 100);
+  const prepaid = /prepaid/.test(lower);
+  const cod = !prepaid && (/\bcod\b/.test(lower) || /cash on delivery/.test(lower));
+  const skuM = full.match(/sku(?:\s*id)?\s*[:#]?\s*([a-z0-9][a-z0-9._\-/]{1,})/i);
+  const sku = skuM ? skuM[1] : undefined;
+  const courier = detectCourier(lower);
+  return { pincode, buyerKey, buyerText, cod, sku, courier };
+}
+
+// Known Meesho logistics partners, matched against the label text. Order matters (specific first).
+const COURIERS: Array<[string, RegExp]> = [
+  ["Valmo", /\bvalmo\b/],
+  ["Delhivery", /delhivery/],
+  ["Shadowfax", /shadowfax|\bsfx\b/],
+  ["Xpressbees", /xpressbees|xpress\s*bees/],
+  ["Ecom Express", /ecom\s*express|ecomexpress|\becom\b/],
+  ["Shiprocket", /shiprocket/],
+  ["Bluedart", /bluedart|blue\s*dart/],
+  ["Ekart", /ekart/],
+  ["India Post", /india\s*post|speed\s*post/],
+  ["DTDC", /\bdtdc\b/],
+  ["Amazon", /amazon\s*(shipping|transport|logistics)/],
+];
+function detectCourier(lowerText: string): string {
+  for (const [name, re] of COURIERS) if (re.test(lowerText)) return name;
+  return "Other";
 }
 
 export async function inspectMeeshoPdf(file: File): Promise<LabelRegion[]> {
@@ -71,12 +116,19 @@ export async function inspectMeeshoPdf(file: File): Promise<LabelRegion[]> {
 
       if (taxTopViewport !== null && taxTopViewport > 20 && taxTopViewport < viewport.height) {
         const cropHeight = taxTopViewport;
+        const det = extractOrderDetails(items);
         labels.push({
           pageIndex,
           pageWidth: viewport.width,
           pageHeight: viewport.height,
           cropHeight,
           orderNo: extractOrderNo(items),
+          pincode: det.pincode,
+          cod: det.cod,
+          sku: det.sku,
+          buyerKey: det.buyerKey,
+          buyerText: det.buyerText,
+          courier: det.courier,
         });
       }
     }
@@ -218,6 +270,65 @@ export async function createIndividualLabelPdf(file: File, label: LabelRegion) {
   const page = output.addPage([embedded.width, embedded.height]);
   page.drawPage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
   return output.save({ useObjectStreams: true });
+}
+
+export type OrderScan = {
+  total: number;
+  cod: number;
+  prepaid: number;
+  duplicates: { label: string; pincode?: string; count: number; labelNos: number[] }[];
+  clusters: { pincode: string; count: number; labelNos: number[] }[];
+  flagged: number[]; // 1-based label numbers that are flagged (duplicate or in a cluster)
+};
+
+/**
+ * Scan detected labels for fake/duplicate signals:
+ *  - duplicates: same buyer (name+address) appearing 2+ times
+ *  - clusters: a single pincode getting an unusual number of orders (>= clusterMin)
+ * Returns 1-based label numbers so it maps to the PDF page order the user sees.
+ */
+export function scanOrders(labels: LabelRegion[], clusterMin = 8): OrderScan {
+  const byBuyer = new Map<string, number[]>();
+  const byPin = new Map<string, number[]>();
+  let cod = 0;
+  const buyerSample = new Map<string, string>();
+
+  labels.forEach((l, i) => {
+    const no = i + 1;
+    if (l.cod) cod++;
+    if (l.buyerKey) {
+      if (!byBuyer.has(l.buyerKey)) byBuyer.set(l.buyerKey, []);
+      byBuyer.get(l.buyerKey)!.push(no);
+      if (!buyerSample.has(l.buyerKey)) buyerSample.set(l.buyerKey, l.buyerText || "");
+    }
+    if (l.pincode) {
+      if (!byPin.has(l.pincode)) byPin.set(l.pincode, []);
+      byPin.get(l.pincode)!.push(no);
+    }
+  });
+
+  const duplicates = [...byBuyer.entries()]
+    .filter(([, nos]) => nos.length >= 2)
+    .map(([key, nos]) => ({ label: buyerSample.get(key) || "(unknown)", count: nos.length, labelNos: nos }))
+    .sort((a, b) => b.count - a.count);
+
+  const clusters = [...byPin.entries()]
+    .filter(([, nos]) => nos.length >= clusterMin)
+    .map(([pincode, nos]) => ({ pincode, count: nos.length, labelNos: nos }))
+    .sort((a, b) => b.count - a.count);
+
+  const flagged = new Set<number>();
+  duplicates.forEach((d) => d.labelNos.forEach((n) => flagged.add(n)));
+  clusters.forEach((c) => c.labelNos.forEach((n) => flagged.add(n)));
+
+  return {
+    total: labels.length,
+    cod,
+    prepaid: labels.length - cod,
+    duplicates,
+    clusters,
+    flagged: [...flagged].sort((a, b) => a - b),
+  };
 }
 
 export function downloadBytes(bytes: Uint8Array, filename: string) {

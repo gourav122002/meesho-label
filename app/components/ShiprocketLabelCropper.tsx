@@ -42,6 +42,14 @@ const LAYOUT_CONFIGS: LayoutConfig[] = [
   },
 ];
 
+function getFormattedDate(): string {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const year = String(now.getFullYear()).slice(-2);
+  return `${day}-${month}-${year}`;
+}
+
 export default function ShiprocketLabelCropper() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -89,7 +97,7 @@ export default function ShiprocketLabelCropper() {
     try {
       const result = await createShiprocketA4Pdf(file, labels, selectedLayout, "portrait");
       const baseName = file.name.replace(/\.pdf$/i, "");
-      downloadBytes(result, `${baseName}-A4-${selectedLayout}up.pdf`);
+      downloadBytes(result, `${baseName}-A4-${selectedLayout}up-${getFormattedDate()}.pdf`);
     } catch (e) {
       alert("Error generating A4 PDF: " + String(e));
     } finally {
@@ -105,7 +113,7 @@ export default function ShiprocketLabelCropper() {
         const result = await createShiprocketIndividualPdf(file, labels[i]);
         const baseName = file.name.replace(/\.pdf$/i, "");
         const labelNum = String(i + 1).padStart(2, "0");
-        downloadBytes(result, `${baseName}-label-${labelNum}.pdf`);
+        downloadBytes(result, `${baseName}-label-${labelNum}-${getFormattedDate()}.pdf`);
       }
     } catch (e) {
       alert("Error generating Thermal PDF: " + String(e));
